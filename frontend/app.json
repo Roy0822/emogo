@@ -1,0 +1,46 @@
+{
+  "expo": {
+    "name": "EmoGo",
+    "slug": "emogo",
+    "version": "1.0.0",
+    "scheme": "emogo",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "android": {
+      "package": "com.emogo.app",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.POST_NOTIFICATIONS"
+      ]
+    },
+    "ios": {
+      "bundleIdentifier": "com.emogo.app"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "EmoGo records a 1-second vlog at each check-in.",
+          "microphonePermission": "EmoGo records audio with your 1-second vlog.",
+          "recordAudioAndroid": true
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "EmoGo saves your GPS location with each check-in."
+        }
+      ],
+      "expo-notifications",
+      "expo-status-bar"
+    ],
+    "extra": {
+      "apiUrl": "https://YOUR-BACKEND.onrender.com"
+    }
+  }
+}
