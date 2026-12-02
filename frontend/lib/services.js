@@ -2,7 +2,7 @@
 import Constants from "expo-constants";
 import * as Location from "expo-location";
 import * as Notifications from "expo-notifications";
-import { Directory, File, Paths } from "expo-file-system";
+import { Directory, File, Paths, UploadType } from "expo-file-system";
 import { Platform } from "react-native";
 import { addGps, getDeviceId, markSynced, newId, pending } from "./db";
 
@@ -75,18 +75,33 @@ async function postJson(path, body) {
   if (!res.ok) throw new Error(`${path} -> HTTP ${res.status}`);
 }
 
+// The global fetch in Expo SDK 58 (expo/fetch) does not accept React Native's
+// `{ uri }` FormData entries, so the video is sent with expo-file-system's
+// native multipart uploader instead.
 async function postVlog(v, device_id) {
-  const ext = v.uri.split(".").pop() || "mp4";
-  const form = new FormData();
-  form.append("file", { uri: v.uri, name: `vlog.${ext}`, type: ext === "mov" ? "video/quicktime" : "video/mp4" });
-  form.append("client_id", v.client_id);
-  form.append("device_id", device_id);
-  form.append("recorded_at", v.recorded_at);
-  form.append("duration_sec", "1");
-  if (v.latitude != null) form.append("latitude", String(v.latitude));
-  if (v.longitude != null) form.append("longitude", String(v.longitude));
-  const res = await fetch(`${API_URL}/api/vlogs`, { method: "POST", body: form });
-  if (!res.ok) throw new Error(`/api/vlogs -> HTTP ${res.status}`);
+  const file = new File(v.uri);
+  if (!file.exists) return; // clip already gone; nothing to upload
+  const ext = (v.uri.split(".").pop() || "mp4").toLowerCase();
+  const mimeType = ext === "mov" ? "video/quicktime" : "video/mp4";
+  const parameters = {
+    client_id: v.client_id,
+    device_id,
+    recorded_at: v.recorded_at,
+    duration_sec: "1",
+  };
+  if (v.latitude != null) parameters.latitude = String(v.latitude);
+  if (v.longitude != null) parameters.longitude = String(v.longitude);
+
+  const res = await file.upload(`${API_URL}/api/vlogs`, {
+    httpMethod: "POST",
+    uploadType: UploadType.MULTIPART,
+    fieldName: "file",
+    mimeType,
+    parameters,
+  });
+  if (res.status < 200 || res.status >= 300) {
+    throw new Error(`/api/vlogs -> HTTP ${res.status} ${String(res.body).slice(0, 200)}`);
+  }
 }
 
 let syncing = null;
