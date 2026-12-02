@@ -40,7 +40,16 @@
       "expo-status-bar"
     ],
     "extra": {
-      "apiUrl": "https://YOUR-BACKEND.onrender.com"
-    }
+      "apiUrl": "https://emogo-backend-lna6.onrender.com",
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "620b6c52-8521-4eb0-8fa3-139b9bbb72c4"
+      }
+    },
+    "owner": "roy0822"
   }
 }
